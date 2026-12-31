@@ -9,3 +9,7 @@ Thumbs.db
 # Editor
 .vscode/
 .idea/
+
+# Build output
+dist/
+_pkg/
