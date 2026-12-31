@@ -24,11 +24,7 @@ Install through a WEBFISHING mod manager (r2modman / Thunderstore). It handles [
 2. Copy the `wiredpink.Hooked` folder (containing `wiredpink.Hooked.pck` and `manifest.json`) into your `GDWeave/mods/` directory.
 3. Launch the game.
 
-## Notes
-
-- This is a GDScript mod packed as a `.pck`. It does **not** patch `player.gdc` or `playerhud.gdc`.
-- A debug log is written to `user://hooked.log` (wiped and restarted once it passes ~1 MB). It stays on your computer. It records nearby casts, including the usernames of the players casting.
-- Coded with AI.
+Coded with AI.
 
 ## Building from source
 
