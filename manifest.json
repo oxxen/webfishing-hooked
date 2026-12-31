@@ -2,6 +2,6 @@
   "name": "Hooked",
   "version_number": "1.0.11",
   "website_url": "https://github.com/oxxen/webfishing-hooked",
-  "description": "Get dragged like a fish when someone reels in a bobber that landed on you. Pulled back along the line, dropped at their feet. Jump to wriggle free. Only moves you.",
+  "description": "Get dragged like a fish when someone reels in a bobber that landed on you. Pulled back along the line, dropped at their feet. Jump to wriggle free. Only moves you. Coded with AI.",
   "dependencies": ["NotNet-GDWeave-2.0.14"]
 }
