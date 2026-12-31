@@ -1,4 +1,6 @@
-# Hooked
+# Be the fish you were always meant to be.
+
+## Hooked
 
 A WEBFISHING mod. If another player's bobber lands on you and they reel it in, **you get dragged back to them along the line like a fish** and plop down in front of their rod.
 
