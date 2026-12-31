@@ -1,0 +1,10 @@
+{
+  "Id": "wiredpink.Hooked",
+  "PackPath": "wiredpink.Hooked.pck",
+  "Metadata": {
+    "Name": "Hooked",
+    "Author": "wiredpink",
+    "Version": "1.0.5",
+    "Description": "If someone's bobber lands near you and they reel in, you get dragged back to them like a fish."
+  }
+}
