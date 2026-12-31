@@ -1,5 +1,5 @@
 extends Node
-# Hooked — when another player's bobber is resting in the water close to you and they reel it in,
+# Hooked — when another player's bobber lands on you, in water or on land, and they reel it in,
 # you get dragged back along the line like a fish and plop down in front of them.
 # Jump to wriggle off the hook. Only moves your own player; everyone sees it through position sync.
 #
@@ -21,8 +21,11 @@ const FISHING_CANCEL = 8
 const FISHING_STRUGGLE = 9
 
 const HOOK_RADIUS = 0.75    # horizontal distance bobber -> you that counts as "on the hook": stand on it
-const HOOK_DROP = 1.3       # standing on the bobber puts it this far below your origin (hooked.log: 1.2-1.5)
-const HOOK_HEIGHT = 0.6     # tolerance around HOOK_DROP
+# Height: anywhere along your body, from under your feet (on land the bobber sinks into the ground) up to your
+# head (wading, it floats around your legs). Your origin is your middle.
+const HALF_HEIGHT = 1.0     # origin to feet, standing at scale 1
+const RAGDOLL_HALF = 0.5    # origin to ground with the ragdoll capsule lying flat (1.0 upright)
+const HOOK_BELOW = 0.9      # how far under your feet still counts
 const SETTLE_TIME = 0.6     # the bobber jumps a little when the cast tween hands over; ignore that
 const REEL_TRIGGER = 0.35   # metres the bobber must creep toward the caster to count as a reel
 const LAND_AHEAD = 1.4      # where you land, in front of the caster
@@ -71,8 +74,16 @@ func _local_player():
 func _flat(v):
 	return Vector2(v.x, v.z).length()
 
-func _on_bobber(b, my_pos):
-	return _flat(b - my_pos) <= HOOK_RADIUS and abs(b.y - my_pos.y + HOOK_DROP) <= HOOK_HEIGHT
+func _on_bobber(b, my_pos, half):
+	var up = b.y - my_pos.y
+	return _flat(b - my_pos) <= HOOK_RADIUS and up >= -half - HOOK_BELOW and up <= half
+
+# Your origin's height off the ground: follows your size (sodas, size mods), or how far a ragdoll has tipped over.
+func _half_height(me):
+	var rb = _ragdoll(me)
+	if rb == null:
+		return HALF_HEIGHT * abs(me.scale.y)
+	return lerp(RAGDOLL_HALF, HALF_HEIGHT, abs(rb.global_transform.basis.y.y))
 
 # The Ragdoll mod's RigidBody while you're ragdolled, else null.
 func _ragdoll(me):
@@ -104,6 +115,7 @@ func _physics_process(delta):
 		_pull(me, delta)
 		return
 	var my_pos = _pos(me)
+	var half = _half_height(me)
 	for a in get_tree().get_nodes_in_group("player"):
 		if not is_instance_valid(a) or a == me or a.get("NPC_body") or not a.get("animation_data"):
 			continue
@@ -125,7 +137,7 @@ func _physics_process(delta):
 					_hook(me, a)
 					return
 			w["cancel_t"] += delta
-			if w["cancel_t"] <= CANCEL_WINDOW and _on_bobber(bob.global_transform.origin, my_pos):
+			if w["cancel_t"] <= CANCEL_WINDOW and _on_bobber(bob.global_transform.origin, my_pos, half):
 				_hook(me, a)
 				return
 		if out and (st == FISHING or st == FISHING_STRUGGLE):
@@ -141,7 +153,7 @@ func _physics_process(delta):
 				return
 			# "near" only updates while the bobber sits at rest, so reeling it away keeps you hooked
 			if w["settle"] >= SETTLE_TIME and d >= w["rest"] - 0.05:
-				w["near"] = _on_bobber(b, my_pos)
+				w["near"] = _on_bobber(b, my_pos, half)
 		elif st != FISHING_CANCEL:
 			w["near"] = false
 		w["state"] = st
@@ -159,7 +171,7 @@ func _hook(me, a):
 	start_offset = _pos(me) - b
 	start_dist = max(_flat(b - a.global_transform.origin), 0.5)
 	PlayerData._send_notification("Hooked by " + _name(a) + "! (jump to wriggle free)")
-	_log("HOOKED by %s, bobber %.1fm from you, %.1fm out" % [_name(a), _flat(start_offset), start_dist])
+	_log("HOOKED by %s, bobber %.1fm from you, %.1fm out, ragdoll=%s" % [_name(a), _flat(start_offset), start_dist, _ragdoll(me) != null])
 
 func _pull(me, delta):
 	pull_t += delta
@@ -177,7 +189,7 @@ func _pull(me, delta):
 	var b = a.bobber.global_transform.origin
 	# 0 while the bobber is still out where you were, 1 once it's back at the rod
 	var k = clamp(1.0 - _flat(b - home) / start_dist, 0.0, 1.0)
-	var ahead = -a.global_transform.basis.z * LAND_AHEAD
+	var ahead = -a.global_transform.basis.z.normalized() * LAND_AHEAD
 	var target = b + start_offset * (1.0 - k) + ahead * k
 	me.gravity_disable = true
 	me.gravity_vec = Vector3.ZERO
@@ -195,7 +207,9 @@ func _land(me):
 	var rb = _ragdoll(me)
 	if is_instance_valid(caster):
 		var home = caster.global_transform.origin
-		_move_to(me, home - caster.global_transform.basis.z * LAND_AHEAD + Vector3(0, 0.3, 0), Vector3(0, FLOP * 0.5, 0))
+		# standing: raise you by however much bigger you are than them, so your feet don't land in the floor
+		var lift = 0.3 + (max(abs(me.scale.y) - abs(caster.scale.y), 0.0) if rb == null else 0.0)
+		_move_to(me, home - caster.global_transform.basis.z.normalized() * LAND_AHEAD + Vector3(0, lift, 0), Vector3(0, FLOP * 0.5, 0))
 	if rb != null:  # flop around on the dock
 		rb.angular_velocity = Vector3(rand_range(-1, 1), rand_range(-1, 1), rand_range(-1, 1)).normalized() * FLOP_SPIN
 	_release(me, FLOP)

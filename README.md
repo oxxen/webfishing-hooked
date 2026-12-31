@@ -1,18 +1,18 @@
 # Hooked
 
-A WEBFISHING mod. If another player's bobber lands in the water close to you and they reel it in, **you get dragged back to them along the line like a fish** and plop down in front of their rod.
+A WEBFISHING mod. If another player's bobber lands on you and they reel it in, **you get dragged back to them along the line like a fish** and plop down in front of their rod.
 
 Jump to wriggle off the hook. It only ever moves *your own* player — everyone else sees it happen through normal position sync, so no one else needs the mod installed for it to look right.
 
 ## Behaviour
 
-- You're "on the hook" when a caster's bobber is resting in the water right next to you.
-- When they reel in (the bobber creeps back toward them), you're pulled along with it.
-- A cast that lands on ground/dock near you can hook you too, briefly, during the bobber's hold.
+- **In water:** the bobber has to rest on you (within 0.75 m, for about half a second). When they reel in, you're pulled along with it.
+- **On land or a dock:** a cast that lands on you hooks you right away.
+- You land just in front of the caster, so a cast from very close barely moves you.
 - You slip off automatically after 30 seconds on the line.
 - **Jump** at any time to wriggle free.
 
-It plays nice with a couple of other common mods: it hands flight state back to FlyFishing untouched on release, and while you're ragdolled it drags the ragdoll body so you tumble.
+It plays nice with a couple of other common mods: it hands flight state back to FlyFishing untouched on release, and while you're ragdolled it drags the ragdoll body, so you flop when you land. The hook height follows your body size, including soda sizes and size mods.
 
 ## Install
 
@@ -27,7 +27,7 @@ Install through a WEBFISHING mod manager (r2modman / Thunderstore). It handles [
 ## Notes
 
 - This is a GDScript mod packed as a `.pck`. It does **not** patch `player.gdc` or `playerhud.gdc`.
-- A debug log is written to `user://hooked.log` (capped at ~1 MB, self-rotating).
+- A debug log is written to `user://hooked.log` (wiped and restarted once it passes ~1 MB). It stays on your computer. It records nearby casts, including the usernames of the players casting.
 
 ## Building from source
 
